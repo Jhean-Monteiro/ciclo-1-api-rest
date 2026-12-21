@@ -1,0 +1,13 @@
+{
+    "compilerOptions": {
+        "target": "ES2022", // versão de JavScript moderno que o tsc vi gerar dentro de dist/ (compatível com Node 26)
+        "module": "NodeNext", // gera arquivos usando o sistema de módulos ESM do Node moderno (import/export)
+        "moduleResolution": "NodeNext", // procura os imports exatamente como o Node ESM procura, por isso exige ".js" em imports locais
+        "rootDir": "src", // pasta raiz onde vive seu código-fonte .ts (mantém a mesma estrutura dentro de /dist)
+        "outDir": "dist", // pasta onde os arquivos .js compilados serão salvos (sem isso, o tsc mistura .js dentro de src/)
+        "strict": true, // ativa o modo rigoroso do TypeScript
+        "skipLibCheck": true, // pula a checagem interna dos arquivos .d.ts dentro de node_modules/ (build mais rapido)
+        "types": ["node"]  // obrigatório no TypeScript 7: carrega os tipos globais do Node (@types/node, ex: process.env)
+    },
+    "include": ["src"] // diz ao tsc para compilar somente os arquivos da pasta src/
+}
