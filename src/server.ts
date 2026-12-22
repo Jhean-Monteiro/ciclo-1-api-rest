@@ -4,4 +4,4 @@ const PORT = Number(process.env.PORT ?? 3000); // lê a porta da variável de am
 
 app.listen(PORT, () => {
     console.log(`API rodando em http://localhost:${PORT}`)
-})
+}) 
