@@ -1,8 +1,10 @@
 import express from "express"; // import o framework express para configurar a aplicação http
 import { tasksRouter } from "./routes/tasks.routes.js"; // importa o roteador modular das rotas de tarefas
+import { requestLogger } from "./middlewares/request-logger.js";
+import {notFoundHandler} from "./middlewares/not-found.js"
 
 export const app = express(); // cria a instância da aplicação Express (sem abrir porta TCP ainda)
-
+app.use(requestLogger); // registra o logger no topo da fila para medir todas as requisições recebidas
 app.use(express.json()); // ativa o middleware nativo que converte corpos JSON recebidos em req.body
 
 // rota GET /helth para verificar se a API está viva e respondendo
@@ -17,3 +19,6 @@ app.get("/health", (_req, res) => { // o underline em _req indica que o parâmet
 
 // conecta todas as rotas de tasksRouter sob o prefixo "/tasks"
 app.use("/tasks", tasksRouter)
+
+// captura qualquer rota inexistente que não foi atendida acima e responde 404 em JSON
+app.use(notFoundHandler);
