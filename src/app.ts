@@ -1,4 +1,5 @@
 import express from "express"; // import o framework express para configurar a aplicação http
+import { tasksRouter } from "./routes/tasks.routes.js"; // importa o roteador modular das rotas de tarefas
 
 export const app = express(); // cria a instância da aplicação Express (sem abrir porta TCP ainda)
 
@@ -11,5 +12,8 @@ app.get("/health", (_req, res) => { // o underline em _req indica que o parâmet
         status: "ok",
         uptimeSeconds: Math.floor(process.uptime()),
         timestamp: new Date().toISOString(),
-    })
+    }) 
 })
+
+// conecta todas as rotas de tasksRouter sob o prefixo "/tasks"
+app.use("/tasks", tasksRouter)
