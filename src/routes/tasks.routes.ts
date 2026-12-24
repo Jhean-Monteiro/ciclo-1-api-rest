@@ -1,5 +1,14 @@
 import { randomUUID } from "node:crypto"; // função geradora de UUID v4 do módulo nativo de criptografia do node
 import { Router } from "express"; // construtor de mini-roteadores do Express
+import { validateBody } from "../middlewares/validate-body.js";
+import {
+  createTaskSchema,
+  patchTaskSchema,
+  updateTaskSchema,
+  type CreateTaskInput,
+  type PatchTaskInput,
+  type UpdateTaskInput,
+} from "../schemas/task.schema.js";
 
 // formato tipado de uma tarefa armazenada pela API
 export interface Task {
@@ -56,70 +65,28 @@ tasksRouter.get("/:id", (req, res) => {
 })
 
 
-// POST /tasks - cria uma nova tarefa a partir do corpo JSON (req.body)
-tasksRouter.post("/", (req, res) => {
-    // extrai o campo title enviando no corpo JSON (se req.body existir)
-    const title = req.body?.title;
+// POST /tasks - cria uma nova tarefa validando o corpo com validateBody(createTaskSchema)
+tasksRouter.post("/", validateBody(createTaskSchema), (req, res) => {
+    const { title } = req.body as CreateTaskInput;
 
-    // valida se o título é uma string não vazia; caso contrário devolve 400 Bad Request
-    if (typeof title !== "string" || title.trim() === "") {
-        res.status(400).json({error: "O campo 'title' é obrigatório e deve ser um texto não vazio."});
-        return;
-    }
-
-    // monta o novo objeto de tarefa com ID único e data atual
     const newTask: Task = {
         id: randomUUID(),
-        title: title.trim(),
+        title,
         done: false,
         createdAt: new Date().toISOString()
     }
 
-    // adiciona a nova tarefa no array em memória
     tasks.push(newTask);
 
-    // devolve status 201 Created com o recurso recém-criado
+    // devolve 201 Created
     res.status(201).json(newTask)
 })
 
 
 // PUT /tasks/:id - substitui TODOS os campos editáveis da tarefa (title e done obrigatórios)
-tasksRouter.put("/:id", (req, res) => {
+tasksRouter.put("/:id", validateBody(updateTaskSchema), (req, res) => {
     // lê o ID vindo do caminho da URL
-    const {id} = req.params;
-    // busca a tarefa correspondente no array
-    const task = tasks.find((item) => item.id === id);
-
-    // se não existir tarefa com esse ID, devolve 404 Not Found
-    if (!task) {
-        res.status(404).json({error: "Tarefa não encontrada."});
-        return;
-    }
-
-    // extrai os dois campos obrigatórios de uma substituição completa (PUT)
-    const title = req.body?.title
-    const done =req.body?.done
-
-    // valida que title é texto não vazio e done é booleano real (true ou false)
-    if (typeof title !== "string" || title.trim() === "" || typeof done !== "boolean") {
-        res.status(400).json({
-            error: 'PUT exige todos os campos: "title" (string não vazia) e "done" (boolean).'
-        })
-        return;
-    }
-
-    // substitui os campos editáveis da tarefa
-    task.title = title.trim();
-    task.done = done;
-
-    // devolve status 200 OK com a tarefa atualizada
-    res.status(200).json(task)
-})
-
-// PATCH /tasks/:id - atualiza PARCIALMENTE apenas os campos enviados (title e/ou done)
-tasksRouter.patch("/:id", (req, res) => {
-    // lê o ID vindo do caminho da URL
-    const {id} = req.params;
+    const { id } = req.params;
     // busca a tarefa correspondente no array
     const task = tasks.find((item) => item.id === id);
 
@@ -129,29 +96,30 @@ tasksRouter.patch("/:id", (req, res) => {
         return;
     }
 
-    // lê os campos opcionais enviados no corpo JSON
-    const title = req.body?.title;
-    const done = req.body?.done;
+    const { title, done } = req.body as UpdateTaskInput;
+    task.title = title;
+    task.done = done;
 
-    // se o cliente enviou "title", valida e atualiza somente o titulo
-    if (title !== undefined) {
-        if (typeof title !== "string" || title.trim() === "") {
-            res.status(400).json({ error: 'O campo "title" deve ser um texto não vazio.' });
-            return;
-        }
+    // devolve status 200 OK com a tarefa atualizada
+    res.status(200).json(task)
+})
 
-        task.title = title.trim();
+// PATCH /tasks/:id - atualiza PARCIALMENTE apenas os campos enviados (title e/ou done)
+tasksRouter.patch("/:id", validateBody(patchTaskSchema), (req, res) => {
+    // lê o ID vindo do caminho da URL
+    const { id } = req.params;
+    // busca a tarefa correspondente no array
+    const task = tasks.find((item) => item.id === id);
+
+    // se não existir tarefa com esse ID, devolve 404 Not Found
+    if (!task) {
+        res.status(404).json({ error: "Tarefa não encontrada." });
+        return;
     }
 
-    // se o cliente enviou "done", valida e atualiza somente o status
-    if (done !== undefined) {
-        if (typeof done !== "boolean") {
-            res.status(400).json({ error: 'O campo "done" deve ser booleano (true ou false).' });
-            return;
-        }
-
-        task.done = done
-    }
+    const { title, done } = req.body as PatchTaskInput;
+    if (title !== undefined) task.title = title;
+    if (done !== undefined) task.done = done;
 
     // devolve status 200 OK com a tarefa parcialmente atualizada
     res.status(200).json(task)
