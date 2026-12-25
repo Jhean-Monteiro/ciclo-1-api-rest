@@ -16,6 +16,7 @@ export interface Task {
     title: string
     done: boolean
     createdAt: string
+    priority: "low" | "medium" | "high"
 }
 
 // cria o roteador isolado responsável pelas rotas de /tasks
@@ -26,7 +27,7 @@ const tasks: Task[] = [];
 
 // GET /tasks - lista as tarefas, com filtros opcionais via query (?done=true&search=texto)
 tasksRouter.get("/", (req, res) => {
-    const {done, search} = req.query; // extrai os parâmetros opcionais vindos depois do "?" na url
+    const {done, search, priority} = req.query; // extrai os parâmetros opcionais vindos depois do "?" na url
 
     let filtered = tasks; // começa apontando para a lista completa antes de aplicar os filtros
 
@@ -43,6 +44,11 @@ tasksRouter.get("/", (req, res) => {
         const term = search.trim().toLocaleLowerCase(); // normaliza o termo de busca para minúsculas sem espaços extras nas pontas
 
         filtered = filtered.filter((task) => task.title.toLocaleLowerCase().includes(term));
+    }
+
+    if (priority === "low" || priority === "medium" || priority === "high") {
+        filtered = filtered.filter((task) => task.priority === priority);
+
     }
 
     // devolve status 200 OK com a lista final em JSON
@@ -67,13 +73,14 @@ tasksRouter.get("/:id", (req, res) => {
 
 // POST /tasks - cria uma nova tarefa validando o corpo com validateBody(createTaskSchema)
 tasksRouter.post("/", validateBody(createTaskSchema), (req, res) => {
-    const { title } = req.body as CreateTaskInput;
+    const { title, priority } = req.body as CreateTaskInput;
 
     const newTask: Task = {
         id: randomUUID(),
         title,
         done: false,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        priority
     }
 
     tasks.push(newTask);
@@ -96,9 +103,10 @@ tasksRouter.put("/:id", validateBody(updateTaskSchema), (req, res) => {
         return;
     }
 
-    const { title, done } = req.body as UpdateTaskInput;
+    const { title, done, priority } = req.body as UpdateTaskInput;
     task.title = title;
     task.done = done;
+    task.priority = priority;
 
     // devolve status 200 OK com a tarefa atualizada
     res.status(200).json(task)
@@ -117,9 +125,10 @@ tasksRouter.patch("/:id", validateBody(patchTaskSchema), (req, res) => {
         return;
     }
 
-    const { title, done } = req.body as PatchTaskInput;
+    const { title, done, priority } = req.body as PatchTaskInput;
     if (title !== undefined) task.title = title;
     if (done !== undefined) task.done = done;
+    if (priority !== undefined) task.priority = priority;
 
     // devolve status 200 OK com a tarefa parcialmente atualizada
     res.status(200).json(task)
