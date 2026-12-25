@@ -5,7 +5,10 @@ export const createTaskSchema = z.object({
     title: z
         .string({ error: `O campo "title" é obrigatório e deve ser um texto.` })
         .trim()
-        .min(1, 'O campo "title" não pode estar vazio')
+        .min(1, 'O campo "title" não pode estar vazio'),
+    priority: z
+        .enum(["low", "medium", "high"])
+        .default("medium")
 })
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
@@ -17,6 +20,7 @@ export const updateTaskSchema = z.object({
         .trim()
         .min(1, 'O campo "title" não pode estar vazio.'),
     done: z.boolean({ error: 'O campo "done" é obrigatório e deve ser boolean' }),
+    priority: z.enum(["low", "medium", "high"], "a prioridade só pode ser: 'low', 'medium' ou 'high'")
 });
 
 // regras para atualização parcial (PATCH /tasks/:id): ambos opcionais
