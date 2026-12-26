@@ -10,6 +10,8 @@ import {
   type UpdateTaskInput,
 } from "../schemas/task.schema.js";
 
+import { ConflictError, NotFoundError } from "../errors/app-error.js";
+
 // formato tipado de uma tarefa armazenada pela API
 export interface Task {
     id: string
@@ -61,10 +63,9 @@ tasksRouter.get("/:id", (req, res) => {
     const {id} = req.params; // lê o parâmetro dinâmico ":id" vindo da URL
     const task = tasks.find((item) => item.id === id);
     
-    // se não encontrar, devolve 404 Not Found e encerra a função com return
+    // se não encontrar, lança NotFoundError
     if (!task) {
-        res.status(404).json({error: "Tarefa não encontrada."}); 
-        return;
+        throw new NotFoundError("Tarefa não encontrada")
     }
 
     res.status(200).json(task)
@@ -74,6 +75,13 @@ tasksRouter.get("/:id", (req, res) => {
 // POST /tasks - cria uma nova tarefa validando o corpo com validateBody(createTaskSchema)
 tasksRouter.post("/", validateBody(createTaskSchema), (req, res) => {
     const { title, priority } = req.body as CreateTaskInput;
+    const alreadyExists = tasks.some(
+        (item) => item.title.toLocaleLowerCase() === title.toLocaleLowerCase()
+    )
+
+    if (alreadyExists) {
+        throw new ConflictError("Já existe uma tarefa com este título");
+    }
 
     const newTask: Task = {
         id: randomUUID(),
@@ -97,10 +105,9 @@ tasksRouter.put("/:id", validateBody(updateTaskSchema), (req, res) => {
     // busca a tarefa correspondente no array
     const task = tasks.find((item) => item.id === id);
 
-    // se não existir tarefa com esse ID, devolve 404 Not Found
+    // se não existir tarefa com esse ID, lança erro 404
     if (!task) {
-        res.status(404).json({ error: "Tarefa não encontrada." });
-        return;
+        throw new NotFoundError("Tarefa não encontrada")
     }
 
     const { title, done, priority } = req.body as UpdateTaskInput;
@@ -119,10 +126,9 @@ tasksRouter.patch("/:id", validateBody(patchTaskSchema), (req, res) => {
     // busca a tarefa correspondente no array
     const task = tasks.find((item) => item.id === id);
 
-    // se não existir tarefa com esse ID, devolve 404 Not Found
+    // se não existir tarefa com esse ID, lança erro 404 Not Found
     if (!task) {
-        res.status(404).json({ error: "Tarefa não encontrada." });
-        return;
+        throw new NotFoundError("Tarefa não encontrada")
     }
 
     const { title, done, priority } = req.body as PatchTaskInput;
@@ -141,10 +147,9 @@ tasksRouter.delete("/:id", (req, res) => {
     // descobre a posição (indice) da tarefa no array (-1 se não existir)
     const index = tasks.findIndex((item) => item.id === id);
 
-    // se não encontrou, devolve 404 Not Found
+    // se não encontrou, lança erro 404 Not Found
     if (index === -1) {
-        res.status(404).json({error: "Tarefa não encontrada."});
-        return;
+        throw new NotFoundError("Tarefa não encontrada")
     }
 
     // remove 1 elemento na posição encontrada
