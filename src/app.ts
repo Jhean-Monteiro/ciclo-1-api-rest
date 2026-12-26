@@ -2,6 +2,7 @@ import express from "express"; // import o framework express para configurar a a
 import { tasksRouter } from "./routes/tasks.routes.js"; // importa o roteador modular das rotas de tarefas
 import { requestLogger } from "./middlewares/request-logger.js";
 import {notFoundHandler} from "./middlewares/not-found.js"
+import { errorHandler } from "./middlewares/error-handler.js";
 
 export const app = express(); // cria a instância da aplicação Express (sem abrir porta TCP ainda)
 app.use(requestLogger); // registra o logger no topo da fila para medir todas as requisições recebidas
@@ -22,3 +23,5 @@ app.use("/tasks", tasksRouter)
 
 // captura qualquer rota inexistente que não foi atendida acima e responde 404 em JSON
 app.use(notFoundHandler);
+
+app.use(errorHandler);
