@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { TaskController } from "../controllers/task.controller.js";
 import { validateBody } from "../middlewares/validate-body.js";
-import { InMemoryTaskRepository } from "../repositories/in-memory-task.repository.js";
+import { JsonFileTaskRepository } from "../repositories/json-file-task.repository.js";
 import { createTaskSchema, patchTaskSchema, updateTaskSchema } from "../schemas/task.schema.js";
 import { TaskService } from "../services/task.service.js";
 
 
 // co posição das dependências (DIP): Repository -> Service -> Controller
-const taskRepository = new InMemoryTaskRepository();
+const taskRepository = new JsonFileTaskRepository();
 const taskService = new TaskService(taskRepository);
 const taskController = new TaskController(taskService);
 
