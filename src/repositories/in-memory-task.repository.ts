@@ -12,7 +12,7 @@ export class InMemoryTaskRepository implements TaskRepository {
             filtered = filtered.filter((task) => task.done === filters.done)
         }
 
-        // filtra por trecho do titulo ignorando maiusculas/minusculas
+        // filtra por trecho do título ignorando maiúsculas/minúsculas
         if (filters?.search) {
             const term = filters.search.trim().toLocaleLowerCase()
             filtered = filtered.filter((task) => task.title.toLowerCase().includes(term))

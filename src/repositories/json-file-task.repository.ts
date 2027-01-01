@@ -1,12 +1,12 @@
 import fs from "node:fs/promises" // funções assíncronas de arquivos e pastas nativas do Node
-import path from "node:path"; // utilitario nativo de caminhos (dirname, resolve)
+import path from "node:path"; // utilitário nativo de caminhos (dirname, resolve)
 import type { ListTasksFilters, Task } from "../types/task.js"; // importa os tipos neutros de tarefa e filtros
 import type { TaskRepository } from "./task.repository.js"; // importa o mesmo contrato que InMemoryTaskRepository já assinou
 
 
 // repositório concreto que persiste as tarefas em um arquivo JSON no disco
 export class JsonFileTaskRepository implements TaskRepository {
-    // caminho absoluto do arquivo JSON (padrão: <raiz-do-projeto/data/tasks.json>)
+    // caminho absoluto do arquivo JSON (padrão: <raiz-do-projeto>/data/tasks.json)
     private readonly filePath: string;
 
 
@@ -67,7 +67,7 @@ export class JsonFileTaskRepository implements TaskRepository {
         return tasks.find((item) => item.id === id) ?? null
     }
 
-    // busca uma tarefa pelo titulo ignorando maiúsculas/minusculas
+    // busca uma tarefa pelo título ignorando maiúsculas/minúsculas
     async findByTitle(title: string): Promise<Task | null> {
         const tasks = await this.readTasks();
         const normalized = title.trim().toLowerCase();

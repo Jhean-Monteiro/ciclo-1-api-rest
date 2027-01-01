@@ -45,7 +45,7 @@ export class TaskController {
     }
 
 
-    // PUT /tasks:id - substitui a tarefa inteira via service e devolve 200 ok
+    // PUT /tasks/:id - substitui a tarefa inteira via service e devolve 200 OK
     replace = async (req:Request, res:Response): Promise<void> => {
         const id = String(req.params.id);
         const input = req.body as UpdateTaskInput;
@@ -63,10 +63,16 @@ export class TaskController {
     }
 
 
-    // DELETE /tasks/:id - atualiza parcialmente via service e devolve 200 ok
+    // DELETE /tasks/:id - remove a tarefa via service e devolve 204 No Content
     remove = async (req:Request, res:Response): Promise<void> => {
         const id = String(req.params.id);
         await this.service.remove(id);
         res.status(204).send();
+    }
+
+    // GET /tasks/stats - devolve as estatísticas consolidadas das tarefas
+    stats = async (_req: Request, res: Response): Promise<void> => {
+        const stats = await this.service.getStats()
+        res.status(200).json(stats)
     }
 }

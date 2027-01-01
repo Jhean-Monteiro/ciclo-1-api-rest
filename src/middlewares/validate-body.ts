@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type {z} from "zod"
 
-// fabrica de middleware: recebe um schema Zod e devolve um middleware (req, res, next)
+// fábrica de middleware: recebe um schema Zod e devolve um middleware (req, res, next)
 export function validateBody(schema: z.ZodType) {
     return (req: Request, res: Response, next: NextFunction): void => {
         const result = schema.safeParse(req.body); // valida req.body contra o schema informado
