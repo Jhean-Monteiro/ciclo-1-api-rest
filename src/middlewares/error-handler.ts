@@ -6,7 +6,7 @@ import type {
 
 import { AppError } from "../errors/app-error.js"
 
-// middleware entral de erros: (O Express o reconhece por ter exatamente 4 parametros)
+// middleware central de erros (o Express o reconhece por ter exatamente 4 parâmetros)
 export function errorHandler(
     err: unknown,
     _req: Request,
@@ -19,7 +19,7 @@ export function errorHandler(
         return;
     }
 
-    // 2) se for JSON malformado rejeitado pelo middlware express.json()
+    // 2) se for JSON malformado rejeitado pelo middleware express.json()
     if (err instanceof SyntaxError && "status" in err && err.status === 400) {
         res.status(400).json({error: "JSON malformado no corpo da requisição."})
         return;

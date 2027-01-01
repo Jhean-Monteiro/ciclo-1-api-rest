@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { ConflictError, NotFoundError } from "../errors/app-error.js";
 import type { TaskRepository } from "../repositories/task.repository.js";
 import type { CreateTaskInput, PatchTaskInput, UpdateTaskInput } from "../schemas/task.schema.js";
-import type { ListTasksFilters, Task } from "../types/task.js";
+import type { ListTasksFilters, Task, TaskStats } from "../types/task.js";
 
 
 // camada Service: concentra regras de negócio de tarefas, 100% livre do Express
@@ -41,7 +41,7 @@ export class TaskService {
     async replace(id: string, input: UpdateTaskInput): Promise<Task> {
         const existingTask = await this.getById(id);
 
-        // impede de renomear para um titulo que já pertence a outra tarefa (id diferente)
+        // impede de renomear para um título que já pertence a outra tarefa (id diferente)
         const taskWithSameTitle = await this.repository.findByTitle(input.title);
         if (taskWithSameTitle && taskWithSameTitle.id !== id) {
             throw new ConflictError("Já existe outra tarefa com este título");
@@ -62,7 +62,7 @@ export class TaskService {
         // garante que a tarefa existe. se não, lança 404
         const existingTask = await this.getById(id);
 
-        // se o cliente enviou um novo titulo, checa onflito com outra tarefa
+        // se o cliente enviou um novo título, checa conflito com outra tarefa
         if (input.title !== undefined) {
             const taskWithSameTitle = await this.repository.findByTitle(input.title);
             if (taskWithSameTitle && taskWithSameTitle.id !== id) {
@@ -85,5 +85,35 @@ export class TaskService {
         if (!deleted) {
             throw new NotFoundError("Tarefa não encontrada.")
         }
+    }
+
+    async getStats(): Promise<TaskStats> {
+        const tasks = await this.repository.findAll()
+        const stats: TaskStats = {
+            "total": 0,
+            "completed": 0,
+            "pending": 0,
+            "byPriority": {
+                "low": 0,
+                "medium": 0,
+                "high": 0
+            }
+        } 
+
+        for (const task of tasks) {
+            stats.total++
+
+            if (task.done) {
+                stats.completed++
+            } else {
+                stats.pending++
+            }
+
+            if (task.priority) {
+                stats.byPriority[task.priority]++
+            }
+        }
+
+        return stats
     }
 }

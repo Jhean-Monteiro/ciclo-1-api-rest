@@ -12,13 +12,13 @@ export function requestLogger(
     res: Response,
     next: NextFunction
 ): void {
-    const startTime = Date.now(); // guarda o instante exto em que a requisição entrou no servidor
+    const startTime = Date.now(); // guarda o instante exato em que a requisição entrou no servidor
 
     // registra uma função pra rodar no evento "finish" (assim que o Express terminar de enviar a resposta)
     res.on("finish", () => {
         const durationMs = Date.now() - startTime; // calcula a duração
 
-        // mostra resumo da requisição no termial
+        // mostra resumo da requisição no terminal
         console.log(`[${req.method}] ${req.originalUrl} -> ${res.statusCode} (${durationMs}ms)`);
     })
 

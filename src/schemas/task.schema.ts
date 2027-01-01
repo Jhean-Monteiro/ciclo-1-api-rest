@@ -13,7 +13,7 @@ export const createTaskSchema = z.object({
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
 
-// regras para substituição completa (PUT /tasks/:id): exige title e done
+// regras para substituição completa (PUT /tasks/:id): exige title, done e priority
 export const updateTaskSchema = z.object({
     title: z
         .string({ error: "O campo 'title' é obrigatório e deve ser um texto" })
@@ -23,7 +23,7 @@ export const updateTaskSchema = z.object({
     priority: z.enum(["low", "medium", "high"], "a prioridade só pode ser: 'low', 'medium' ou 'high'")
 });
 
-// regras para atualização parcial (PATCH /tasks/:id): ambos opcionais
+// regras para atualização parcial (PATCH /tasks/:id): todos os campos opcionais
 export const patchTaskSchema = updateTaskSchema.partial();
 
 // tipos typescript gerados automaticamente a partir dos schemas

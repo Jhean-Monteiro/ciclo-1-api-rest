@@ -17,3 +17,13 @@ export interface ListTasksFilters {
     priority?: TaskPriority;
 }
 
+export interface TaskStats {
+    total: number,
+    completed: number,
+    pending: number,
+    byPriority: {
+        low: number,
+        medium: number,
+        high: number
+    }
+}

@@ -6,7 +6,7 @@ import { createTaskSchema, patchTaskSchema, updateTaskSchema } from "../schemas/
 import { TaskService } from "../services/task.service.js";
 
 
-// co posição das dependências (DIP): Repository -> Service -> Controller
+// composição das dependências (DIP): Repository -> Service -> Controller
 const taskRepository = new JsonFileTaskRepository();
 const taskService = new TaskService(taskRepository);
 const taskController = new TaskController(taskService);
@@ -16,6 +16,7 @@ const taskController = new TaskController(taskService);
 export const tasksRouter = Router();
 
 tasksRouter.get("/", taskController.list);
+tasksRouter.get("/stats", taskController.stats)
 tasksRouter.get("/:id", taskController.getById);
 tasksRouter.post("/", validateBody(createTaskSchema), taskController.create);
 tasksRouter.put("/:id", validateBody(updateTaskSchema), taskController.replace);
